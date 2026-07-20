@@ -19,12 +19,30 @@ button {
     font-size: 30px;    /* Controls the text scale */
 }
 
+body {
+  background-color: #161616;
+  font-family: "Poppins", sans-serif;
+  text-align: center;
+  margin-top: 50px;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
 #reelContainer {
     display: flex;
     flex-direction: row;
     gap: 10px;
-    justify-content: center; /* centers the reels horizontally on the page */
-    align-items: center;     /* aligns them vertically if heights differ */
+    justify-content: center;
+    align-items: center;
+    max-width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
+}
+
+#reelContainer img {
+    width: 25vw;
+    max-width: 150px;
+    height: auto;
 }
 
 #statsRow p {
