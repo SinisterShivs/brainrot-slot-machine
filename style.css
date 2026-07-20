@@ -1,0 +1,39 @@
+body {
+  background-color: #161616;
+  font-family: "Poppins", sans-serif;
+  text-align: center;
+  margin-top: 50px;
+}
+
+h1 {
+    color: #eeeceb;
+}
+
+p {
+    color:#eeeceb;
+}
+
+button {
+    margin: 20px;
+    padding: 20px 50px; /* 10px top/bottom, 20px left/right */
+    font-size: 30px;    /* Controls the text scale */
+}
+
+#reelContainer {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: center; /* centers the reels horizontally on the page */
+    align-items: center;     /* aligns them vertically if heights differ */
+}
+
+#statsRow p {
+    margin: 0;
+}
+
+#statsRow {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    justify-content: center;
+}
