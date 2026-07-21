@@ -15,11 +15,13 @@ let balance = 100;
 const balanceText = document.querySelector("#balance");
 balanceText.textContent = `Balance: ${balance}`;
 
-let spinCost = 5;
-const spinCostIncrease = 5;
+const betInput = document.getElementById('betAmount');
+let betAmount = parseInt(betInput.value);
+
 let spinCount = 0;
-const spinCostText = document.querySelector("#spinCost");
+// const betAmountText = document.querySelector("#betAmount");
 const spinCountText = document.querySelector("#spinCount");
+
 
 const resultText = document.querySelector("#result");
 
@@ -45,24 +47,17 @@ const button = document.querySelector("button");
 button.addEventListener("click", generateResult);
 
 function generateResult() {
-    if ((balance - spinCost) < 0)
-    {
-        resultText.textContent = `u broke asl, pack it up and refresh the page yo`;
-        return;
+    if (betInput.value === "" || parseInt(betInput.value) <= 0) {
+        betInput.value = 5;
     }
 
+    betAmount = betInput.value;
+
     // deduct from balance
-    balance -= spinCost;
+    balance -= betAmount;
     balanceText.textContent = `Balance: ${balance}`;
     spinCount++;
     spinCountText.textContent = `Spins: ${spinCount}`;
-
-    // calculate spin cost based on spinCount
-    if (spinCount % 10 === 0)
-    {
-        spinCost += spinCostIncrease;
-    }
-    spinCostText.textContent = `Spin Cost: ${spinCost}`;
 
     let reels = [];
 
@@ -99,7 +94,7 @@ function checkRowWin(reelElements) {
     }
     if (count == numberOfReels) {
         resultText.textContent = `FULL ROW! x${reelElements[0].symbol.multiplier}`;
-        balance += spinCost * reelElements[0].symbol.multiplier;
+        balance += betAmount * reelElements[0].symbol.multiplier;
         balanceText.textContent = `Balance: ${balance}`;
         return;
     }
@@ -110,7 +105,7 @@ function checkRowWin(reelElements) {
     for (let i = 0; i < numberOfReels - 1; i++) {
         if (reelElements[i].symbol.name == reelElements[i+1].symbol.name) {
             resultText.textContent = `DOUBLE! x${(reelElements[i].symbol.multiplier) / 2}`;
-            balance += spinCost * (reelElements[i].symbol.multiplier) / 2;
+            balance += betAmount * (reelElements[i].symbol.multiplier) / 2;
             balanceText.textContent = `Balance: ${balance}`;
             break;
         }
