@@ -16,8 +16,8 @@ p {
 
 button {
     margin: 20px;
-    padding: 20px 50px; /* 10px top/bottom, 20px left/right */
-    font-size: 30px;    /* Controls the text scale */
+    padding: 20px 50px; 
+    font-size: 30px;    
 }
 
 body {
@@ -32,12 +32,18 @@ body {
 #reelContainer {
     display: flex;
     flex-direction: row;
-    gap: 10px;
+    gap: 0px;
+    width: 100%;
     justify-content: center;
     align-items: center;
     max-width: 100%;
-    padding: 0 10px;
+    padding: 20px;
     box-sizing: border-box;
+}
+
+#reelContainer > div {
+    flex: 1 1 1;
+    min-width: 0;
 }
 
 #reelContainer img {
@@ -58,6 +64,23 @@ body {
 }
 
 label[for="betAmount"] {
+    font-family: "Poppins", sans-serif;
+    color:#eeeceb;
+}
+
+#reelCountContainer{
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    max-width: 100%;
+    padding: 5px;
+    margin: 10px;
+    box-sizing: border-box;
+}
+
+label[for="reelCount"] {
     font-family: "Poppins", sans-serif;
     color:#eeeceb;
 }

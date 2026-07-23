@@ -7,9 +7,12 @@ const symbols = [
     {name: "images/sahur.webp", weight: 5, multiplier: 100},
 ];
 
-const numberOfReels = 3; // only works with 3 for now
+let numberOfReels = 3; // only works with 3 for now
+const reelCountSelector = document.querySelector("#reelCount");
+reelCountSelector.addEventListener("change", rebuildReels);
+
 const reelContainer = document.querySelector("#reelContainer");
-const reelElements = [];  // holds the struct symbols in each reel slot
+let reelElements = [];  // holds the struct symbols in each reel slot
 
 let balance = 100;
 const balanceText = document.querySelector("#balance");
@@ -19,9 +22,10 @@ const betInput = document.getElementById('betAmount');
 let betAmount = parseInt(betInput.value);
 
 let spinCount = 0;
-// const betAmountText = document.querySelector("#betAmount");
 const spinCountText = document.querySelector("#spinCount");
 
+const spinButton = document.querySelector("button");
+spinButton.addEventListener("click", generateResult);
 
 const resultText = document.querySelector("#result");
 
@@ -41,14 +45,28 @@ function createReels() {
     }
 }
 
-createReels();
+// clear everything in reelElements before creating again
+function rebuildReels() {
+    reelContainer.innerHTML = ""; // clear existing reel divs
+    reelElements = [];
 
-const button = document.querySelector("button");
-button.addEventListener("click", generateResult);
+    // set numberOfReels
+    numberOfReels = parseInt(reelCountSelector.value);
+
+    createReels();
+}
+
+createReels();
 
 function generateResult() {
     if (betInput.value === "" || parseInt(betInput.value) <= 0) {
         betInput.value = 5;
+    }
+    
+    if (balance - betInput.value < 0)
+    {
+        resultText.textContent = "BALANCE TOO LOW FOR THIS BET AMOUNT"
+        return;
     }
 
     betAmount = betInput.value;
@@ -84,32 +102,54 @@ function generateResult() {
 function checkRowWin(reelElements) {
     resultText.textContent = "...";
 
-    // full row
-    let firstEntry = reelElements[0].symbol.name;
-    let count = 1;
-    for (let i = 1; i < numberOfReels; i++) {
-        if (reelElements[i].symbol.name == firstEntry) {
-            count++;
-        }
-    }
-    if (count == numberOfReels) {
-        resultText.textContent = `FULL ROW! x${reelElements[0].symbol.multiplier}`;
-        balance += betAmount * reelElements[0].symbol.multiplier;
-        balanceText.textContent = `Balance: ${balance}`;
-        return;
+    // for (let currentReelIndex = 0; currentReelIndex < numberOfReels; currentReelIndex++) {
+    //     let currentEntry = reelElements[currentReelIndex].symbol.name;
+    //     /* 
+    //         for every sequence length (full row, 6, 5, 4, 3, 2)
+    //         numberOfReels - currentReelIndex shows the max sequence 
+    //     */
+    //     for (let currentSequence = numberOfReels - currentReelIndex; currentSequence > 1; currentSequence--) {
+    //         let count = 0;
+    //         // check for the sequence
+    //         for (let i = currentReelIndex; i < numberOfReels; i++) {
+    //             if (reelElements[i].symbol.name == currentEntry) {
+    //                 count++;
+    //             }
+    //         }
+
+    //         if (count == currentSequence)
+    //         {
+    //             resultText.textContent = `${} IN A ROW! x${(reelElement[currentReelIndex].symbol.multiplier) / (numberOfReels - )}`
+    //         }
+    //     }
     }
 
-    //TODO: 3 in a row (for 4+ reels)
+    // // full row
+    // let firstEntry = reelElements[0].symbol.name;
+    // let count = 1;
+    // for (let i = 1; i < numberOfReels; i++) {
+    //     if (reelElements[i].symbol.name == firstEntry) {
+    //         count++;
+    //     }
+    // }
+    // if (count == numberOfReels) {
+    //     resultText.textContent = `FULL ROW! x${reelElements[0].symbol.multiplier}`;
+    //     balance += betAmount * reelElements[0].symbol.multiplier;
+    //     balanceText.textContent = `Balance: ${balance}`;
+    //     return;
+    // }
 
-    // two in a row
-    for (let i = 0; i < numberOfReels - 1; i++) {
-        if (reelElements[i].symbol.name == reelElements[i+1].symbol.name) {
-            resultText.textContent = `DOUBLE! x${(reelElements[i].symbol.multiplier) / 2}`;
-            balance += betAmount * (reelElements[i].symbol.multiplier) / 2;
-            balanceText.textContent = `Balance: ${balance}`;
-            break;
-        }
-    }
+    // //TODO: 3 in a row (for 4+ reels)
+
+    // // two in a row
+    // for (let i = 0; i < numberOfReels - 1; i++) {
+    //     if (reelElements[i].symbol.name == reelElements[i+1].symbol.name) {
+    //         resultText.textContent = `DOUBLE! x${(reelElements[i].symbol.multiplier) / 2}`;
+    //         balance += betAmount * (reelElements[i].symbol.multiplier) / 2;
+    //         balanceText.textContent = `Balance: ${balance}`;
+    //         break;
+    //     }
+    // }
 }
 
 // convert these numbers into symbols given the weights
