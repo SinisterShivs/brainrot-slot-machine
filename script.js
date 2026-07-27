@@ -96,8 +96,41 @@ function generateResult() {
         reelElements[i].symbol = reels[i];
     }
 
-    checkRowWin(reelElements);
+    //TODO: replace with scrolling animation
+    //checkRowWin(reelElements);
+
+    playSpinAnimation(reels);
 }
+
+function playSpinAnimation(finalReels) {
+    resultText.textContent = `...`;
+    spinButton.disabled = true; // disable until animation ends
+
+    for (let i = 0; i < numberOfReels; i++) {
+        const intervalID = setInterval(
+            () => {
+                let randomIndex = Math.floor(Math.random() * symbols.length);
+                const randomSymbol = symbols[randomIndex];
+                reelElements[i].img.src = randomSymbol.name;
+            }, 50);
+        
+        const stopDelay = 800 + (i * 400); // stagger stop timing
+        
+        setTimeout(
+            () => {
+                clearInterval(intervalID);
+                reelElements[i].img.src = finalReels[i].name;
+                reelElements[i].symbol = finalReels[i];
+
+                // check wins when
+                if (i === numberOfReels-1) {
+                    checkRowWin();
+                    spinButton.disabled = false;
+                }
+            }, stopDelay);
+    }
+}
+
 function checkRowWin() {
     // create the 2D array
     const sequences = [];
