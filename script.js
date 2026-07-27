@@ -4,10 +4,10 @@ const symbols = [
     {name: "images/patapim.webp", weight: 20, multiplier: 5},
     {name: "images/crocodilo.png", weight: 15, multiplier: 10},
     {name: "images/tralala.png", weight: 10, multiplier: 25},
-    {name: "images/sahur.webp", weight: 5, multiplier: 100},
+    {name: "images/sahur.webp", weight: 5, multiplier: 200},
 ];
 
-let numberOfReels = 3; // only works with 3 for now
+let numberOfReels = 3;
 const reelCountSelector = document.querySelector("#reelCount");
 reelCountSelector.addEventListener("change", rebuildReels);
 
@@ -59,6 +59,7 @@ function rebuildReels() {
 createReels();
 
 function generateResult() {
+    // getting betAmount
     if (betInput.value === "" || parseInt(betInput.value) <= 0) {
         betInput.value = 5;
     }
@@ -97,59 +98,59 @@ function generateResult() {
 
     checkRowWin(reelElements);
 }
-//TODO: specify which symbol scored
-//TODO: for 4+ rows, account for two occurence of doubles
-function checkRowWin(reelElements) {
+function checkRowWin() {
+    // create the 2D array
+    const sequences = [];
+
     resultText.textContent = "...";
 
-    // for (let currentReelIndex = 0; currentReelIndex < numberOfReels; currentReelIndex++) {
-    //     let currentEntry = reelElements[currentReelIndex].symbol.name;
-    //     /* 
-    //         for every sequence length (full row, 6, 5, 4, 3, 2)
-    //         numberOfReels - currentReelIndex shows the max sequence 
-    //     */
-    //     for (let currentSequence = numberOfReels - currentReelIndex; currentSequence > 1; currentSequence--) {
-    //         let count = 0;
-    //         // check for the sequence
-    //         for (let i = currentReelIndex; i < numberOfReels; i++) {
-    //             if (reelElements[i].symbol.name == currentEntry) {
-    //                 count++;
-    //             }
-    //         }
+    // two pass approach, this pass identifies sequences and their lengths
+    let i = 0;
+    while (i < numberOfReels) {
+        let sequenceLength = 0;
+        let sequenceSymbol = reelElements[i];
 
-    //         if (count == currentSequence)
-    //         {
-    //             resultText.textContent = `${} IN A ROW! x${(reelElement[currentReelIndex].symbol.multiplier) / (numberOfReels - )}`
-    //         }
-    //     }
+        // find sequence length
+        let j = i;
+        while (j < numberOfReels && reelElements[j].symbol.name == sequenceSymbol.symbol.name) {
+            sequenceLength++;
+            j++
+        }
+
+        if (sequenceLength > 1) {
+            sequences.push({symbol: sequenceSymbol.symbol, count: sequenceLength});
+        }
+
+        // update to new spot so we dont recount the sequence
+        i = j;
     }
 
-    // // full row
-    // let firstEntry = reelElements[0].symbol.name;
-    // let count = 1;
-    // for (let i = 1; i < numberOfReels; i++) {
-    //     if (reelElements[i].symbol.name == firstEntry) {
-    //         count++;
-    //     }
-    // }
-    // if (count == numberOfReels) {
-    //     resultText.textContent = `FULL ROW! x${reelElements[0].symbol.multiplier}`;
-    //     balance += betAmount * reelElements[0].symbol.multiplier;
-    //     balanceText.textContent = `Balance: ${balance}`;
-    //     return;
-    // }
+    let totalMultiplier = 0;
+    let resultMessage = "";
+    // second pass, calculate totalMultiplier
+    for (let i = 0; i < sequences.length; i++) {
+        // multiplier divided by sequence length (higher multiplier with longer)
+        const multiplier = (sequences[i].symbol.multiplier / (numberOfReels / sequences[i].count));
+        const roundedMultiplier = Math.round(multiplier * 100) / 100;
+        totalMultiplier += roundedMultiplier;
+    }
 
-    // //TODO: 3 in a row (for 4+ reels)
+    // calculate payout (betAmount + totalMultiplier), rounding in between
+    totalMultiplier = Math.round(totalMultiplier * 100) / 100
+    let payout = betAmount * totalMultiplier;
+    payout = Math.round(payout * 100) / 100;
+    balance += payout;
+    balance = Math.round(balance * 100) / 100;
 
-    // // two in a row
-    // for (let i = 0; i < numberOfReels - 1; i++) {
-    //     if (reelElements[i].symbol.name == reelElements[i+1].symbol.name) {
-    //         resultText.textContent = `DOUBLE! x${(reelElements[i].symbol.multiplier) / 2}`;
-    //         balance += betAmount * (reelElements[i].symbol.multiplier) / 2;
-    //         balanceText.textContent = `Balance: ${balance}`;
-    //         break;
-    //     }
-    // }
+
+    // display all the mutipliers applied, and display new balance
+    balanceText.textContent = `Balance: ${balance}`;
+    if (totalMultiplier > 0) {
+        resultText.textContent = `x${totalMultiplier} MULTIPLER!! EARNED $${payout}`;
+    }
+    else {
+        resultText.textContent = `...`;
+    }
 }
 
 // convert these numbers into symbols given the weights
